@@ -40,7 +40,7 @@ const empty = (title, desc, button='') => '<div class="empty"><i>◇</i><strong>
 const options = (list, selected) => list.map(([id,name]) => '<option value="'+html(id)+'" '+(id===selected?'selected':'')+'>'+html(name)+'</option>').join('');
 const questOptions = (selected='', all=false) => options([['','无关联'],...data.quests.filter(q=>all||q.status==='active'||q.id===selected).map(q=>[q.id,q.name])],selected);
 function heading(page,title,description,buttons='') {
-  return '<header><div><div class="eyebrow">QUESTFLOW / '+pages[page][2]+'</div><h1>'+title+'</h1><p>'+description+'</p></div><div class="actions">'+buttons+action('settings','⚙','','class="icon-btn" aria-label="设置与备份"')+'</div></header>';
+  return '<header><div><div class="eyebrow">QUESTFLOW / '+pages[page][2]+'</div><h1>'+title+'</h1><p>'+description+'</p></div><div class="actions">'+buttons+action('account','账号与云同步')+action('settings','⚙','','class="icon-btn" aria-label="设置与备份"')+'</div></header>';
 }
 function card(q) {
   const p = progress(q,data.records);
@@ -200,7 +200,7 @@ async function accountPanel() {
   const info=await accountInfo();
   const status='<p id="cloud-status" role="status">'+html(info.status)+'</p><p id="cloud-last">'+(info.last?'最近同步 '+html(new Date(info.last).toLocaleString('zh-CN')):'')+'</p>';
   const auth='<form data-form="auth">'+field('email','邮箱',info.email,'required autocomplete="email"','email')+field('password','密码','','minlength="6" autocomplete="current-password"','password')+'<div class="actions"><button name="op" value="login" class="primary">登录</button><button name="op" value="register">注册</button><button name="op" value="reset">发送密码重置邮件</button></div></form>';
-  show('账号与云同步',status+(!info.configured?'<p>当前为本地模式。配置 cloud-config.js 后即可注册和登录。</p>':info.id?'<p>'+html(info.email||'本机有账号缓存')+'</p><div class="actions">'+action('cloud-sync','立即同步')+action('cloud-migrate','迁移旧版数据')+action('cloud-logout','退出登录')+action('settings','备份与恢复')+'</div><hr><form data-form="auth">'+field('password','新密码','','required minlength="6" autocomplete="new-password"','password')+'<button name="op" value="password">更新密码</button></form><hr><p>出现同步冲突时，可选择保留的版本。</p><div class="actions">'+action('cloud-resolve','保留云端版本','cloud')+action('cloud-resolve','上传本机版本','local')+'</div>':auth));
+  show('账号与云同步',status+(!info.configured?'<p>当前为本地模式。配置 cloud-config.js 后即可注册和登录。</p>':info.id?'<p>'+html(info.email||'本机有账号缓存')+'</p><div class="actions">'+action('cloud-sync','立即同步')+action('cloud-migrate','迁移此浏览器的本地数据')+action('cloud-logout','退出登录')+action('settings','备份与恢复')+'</div><hr><form data-form="auth">'+field('password','新密码','','required minlength="6" autocomplete="new-password"','password')+'<button name="op" value="password">更新密码</button></form><hr><p>出现同步冲突时，可选择保留的版本。</p><div class="actions">'+action('cloud-resolve','保留云端版本','cloud')+action('cloud-resolve','上传本机版本','local')+'</div>':auth));
 }
 async function cloudAction(work) {
   try { await work(); } catch(error) { notify(error.message||'云端操作失败。'); }
