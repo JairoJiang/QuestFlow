@@ -1,7 +1,7 @@
 import { repository as disk } from './storage.js';
 import { fresh, valid } from './model.js';
-import { snapshot, equal, reconcile } from './sync-model.js';
-import { cloudConfig } from './cloud-config.js';
+import { snapshot, equal, reconcile } from './sync-model.js?v=2.0.2';
+import { cloudConfig } from './cloud-config.js?v=2.0.2';
 
 export const configured = /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(cloudConfig.url) && (
   /^sb_publishable_[\w-]+$/.test(cloudConfig.key) || (() => {
