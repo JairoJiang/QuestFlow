@@ -1,4 +1,4 @@
-const cacheName = 'questflow-2.0.0-account';
+const cacheName = 'questflow-2.0.1-sync';
 const files = ['./','./index.html','./app.js','./model.js','./storage.js','./cloud.js','./cloud-config.js','./sync-model.js','./style.css','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('questflow-') && key !== cacheName).map(key => caches.delete(key)))).then(() => self.clients.claim())));

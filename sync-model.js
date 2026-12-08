@@ -22,6 +22,10 @@ export function reconcile(base, local, remote, validate) {
         const maps=[base,local,remote].map(state=>new Map(state[key].map(item=>[item.id,item])));
         merged[key]=[...new Set(maps.flatMap(map=>[...map.keys()]))]
           .map(id=>choose(...maps.map(map=>map.get(id)))).filter(Boolean);
+      } else if(key==='lastQuestDates') {
+        // Form defaults are advisory; concurrent defaults must not block real data.
+        const value=equal(local[key],base[key])?remote[key]:local[key];
+        if(value!==undefined)merged[key]=value;
       } else {
         const value=choose(base[key],local[key],remote[key]);
         if(value!==undefined)merged[key]=value;

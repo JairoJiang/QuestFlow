@@ -127,22 +127,23 @@ export async function sync(resolution) {
       const remote=row?.snapshot??snapshot(fresh());
       // A resolution is valid only for the exact revisions/snapshots shown during confirmation.
       if(resolution&&(!equal(resolution.local,local)||resolution.revision!==(row?.revision??0)))throw Error('确认后数据又发生变化，请重新确认。');
-      if(cached.pendingMigration&&(!row||!equal(remote,cached.pendingMigration)))throw Error('迁移待核验，云端内容不同。请先导出本机迁移备份。');
       const merged=resolution?.choice==='cloud'?remote:resolution?.choice==='local'?local:reconcile(cached.base,local,remote,valid);
       if(!merged){changeStatus('检测到冲突，需选择保留版本');return;}
       const saved=equal(remote,merged)?row:await commit(id,row?.revision??0,merged);
       if(!saved&&!equal(remote,merged)){schedule();return;}
       requireSame(id);
-      await disk.update(current=>{
+      const updated=await disk.update(current=>{
         const currentLocal=snapshot(current.state);
         const unchanged=equal(currentLocal,local);
         const next=unchanged?merged:reconcile(local,currentLocal,merged,valid);
         return {...current,state:next?applyRemote(current.state,next):current.state,
-          base:next?merged:local,last:Date.now(),pendingMigration:null};
+          base:next?merged:local,last:Date.now(),
+          pendingMigration:equal(current.pendingMigration,remote)?null:current.pendingMigration};
       },key,empty);
       signal(false);
-      changeStatus('已同步');
-    }catch(error){if(account===id)changeStatus(error.message||'同步失败，本机修改已保留');throw error;}
+      if(equal(snapshot(updated.state),merged))changeStatus('已同步');
+      else {changeStatus('本机改动等待同步');schedule();}
+    }catch(error){if(account===id)changeStatus('云同步失败，本机修改已保留 · '+(error.message||'请重试'));throw error;}
   });
 }
 export async function prepareResolution(choice) {

@@ -21,7 +21,7 @@ async function save(change, message = '已保存') {
     data = await repository.update(d => {
       before = stats(d);
       const next = change(d) ?? d;
-      if (!valid(next)) throw Error('数据无效，请检查数值、日期与关联目标。');
+      if (!valid(next)) throw Error('无法保存：请检查目标总量、日期、里程碑和关联记录。');
       return next;
     });
     channel.postMessage('update');
@@ -31,7 +31,17 @@ async function save(change, message = '已保存') {
     else if (after.complete > before.complete) notify('✧ 目标已完成');
     else if (message) notify(message);
     return true;
-  } catch (error) { notify(error.message || '保存失败，请检查浏览器存储权限。'); return false; }
+  } catch (error) {
+    const message=error.message||'保存失败，请检查浏览器存储权限。';
+    const form=modal.open?modal.querySelector('[data-form=quest]'):null;
+    if(form) {
+      let alert=form.querySelector('[role=alert]');
+      if(!alert){alert=document.createElement('p');alert.setAttribute('role','alert');form.querySelector('.dialog-actions').before(alert);}
+      alert.textContent=message;
+      alert.scrollIntoView({block:'nearest'});
+    } else notify(message);
+    return false;
+  }
 }
 const activePage = () => Object.hasOwn(pages,location.hash.slice(1)) ? location.hash.slice(1) : 'dashboard';
 const action = (name,label,id='',extra='') => '<button type="button" data-action="'+name+'" data-id="'+html(id)+'" '+extra+'>'+label+'</button>';
@@ -369,6 +379,7 @@ document.addEventListener('submit',async e=>{
     if(old?.items.some(i=>!items.some(x=>x.id===i.id)&&data.records.some(r=>r.item===i.id))&&!confirm('移除里程碑会同时删除对应的历史记录。继续？'))return;
     const q={id:id||uid(),type,items,name:str('name'),description:str('description'),category:str('category')||str('customCategory'),icon:str('icon'),color:str('color'),start:str('start'),due:str('due'),priority:str('priority'),status:str('status'),total:type==='milestone'?1:number('total'),unit:type==='time'?str('timeUnit'):type==='milestone'?'权重':(str('countUnit')||str('customUnit')),updated:iso()};
     ok=await save(d=>{
+      if(q.due&&q.due<q.start)throw Error('截止日期不能早于开始日期。');
       if(id&&!d.quests.some(x=>x.id===id))throw Error('该目标已删除。');
       if(id)d.quests=d.quests.map(x=>x.id===id?q:x); else {
         if(!q.category)throw Error('请输入分类名称。');
@@ -377,7 +388,14 @@ document.addEventListener('submit',async e=>{
       }
       d.records=d.records.filter(r=>r.quest!==q.id||r.kind!=='mark'||items.some(i=>i.id===r.item));
       if(!id&&type!=='milestone'&&number('initial')>0)d.records.push({id:uid(),kind:'delta',quest:q.id,value:number('initial')/(type==='time'?timeScale(q.unit):1),date:iso()});
-    });
+    }, '目标已保存到本机');
+    if(ok&&!id){
+      const complete=progress(q,data.records).percent===100;
+      if(activePage()==='quests'||q.status!=='active'||complete){
+        filter=complete?'complete':q.status;
+        location.hash='quests';render();
+      }
+    }
   }
   if(form.dataset.form==='record') ok=await save(d=>{
     const old=d.records.find(r=>r.id===id);
