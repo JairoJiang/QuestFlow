@@ -1,5 +1,5 @@
 import { day, uid, elapsed, progress, stats, valid, timeScale, minimumFocusSeconds } from './model.js';
-import { repository, connect, accountInfo, authenticate, sync, migrationBackup, migrate, prepareResolution } from './cloud.js?v=2.0.2';
+import { repository, connect, accountInfo, authenticate, sync, migrationBackup, migrate, prepareResolution } from './cloud.js?v=2.0.3';
 const $ = s => document.querySelector(s);
 const html = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => Number(n.toFixed(3)).toLocaleString('zh-CN');
@@ -208,7 +208,7 @@ function download(state,prefix='questflow') {
 }
 async function accountPanel() {
   const info=await accountInfo();
-  const status='<small>QuestFlow 2.0.2</small><p id="cloud-status" role="status">'+html(info.status)+'</p><p id="cloud-last">'+(info.last?'最近同步 '+html(new Date(info.last).toLocaleString('zh-CN')):'')+'</p>';
+  const status='<small>QuestFlow 2.0.3</small><p id="cloud-status" role="status">'+html(info.status)+'</p><p id="cloud-last">'+(info.last?'最近同步 '+html(new Date(info.last).toLocaleString('zh-CN')):'')+'</p>';
   const auth='<form data-form="auth">'+field('email','邮箱',info.email,'required autocomplete="email"','email')+field('password','密码','','minlength="6" autocomplete="current-password"','password')+'<div class="actions"><button name="op" value="login" class="primary">登录</button><button name="op" value="register">注册</button><button name="op" value="reset">发送密码重置邮件</button></div></form>';
   show('账号与云同步',status+(!info.configured?'<p>当前为本地模式。配置 cloud-config.js 后即可注册和登录。</p>':info.id?'<p>'+html(info.email||'本机有账号缓存')+'</p><div class="actions">'+action('cloud-sync','立即同步')+action('cloud-migrate','迁移此浏览器的本地数据')+action('cloud-logout','退出登录')+action('settings','备份与恢复')+'</div><hr><form data-form="auth">'+field('password','新密码','','required minlength="6" autocomplete="new-password"','password')+'<button name="op" value="password">更新密码</button></form><hr><p>出现同步冲突时，可选择保留的版本。</p><div class="actions">'+action('cloud-resolve','保留云端版本','cloud')+action('cloud-resolve','上传本机版本','local')+'</div>':auth));
 }

@@ -34,3 +34,8 @@ export function reconcile(base, local, remote, validate) {
     return validate(merged)?merged:null;
   } catch {return null;}
 }
+
+// IndexedDB preserves shared references within a row. Local edits must leave the merge base untouched.
+export function updateLocalState(entry,change) {
+  return {...entry,state:change(structuredClone(entry.state))};
+}

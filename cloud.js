@@ -1,7 +1,7 @@
 import { repository as disk } from './storage.js';
 import { fresh, valid } from './model.js';
-import { snapshot, equal, reconcile } from './sync-model.js?v=2.0.2';
-import { cloudConfig } from './cloud-config.js?v=2.0.2';
+import { snapshot, equal, reconcile, updateLocalState } from './sync-model.js?v=2.0.3';
+import { cloudConfig } from './cloud-config.js?v=2.0.3';
 
 export const configured = /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(cloudConfig.url) && (
   /^sb_publishable_[\w-]+$/.test(cloudConfig.key) || (() => {
@@ -29,7 +29,7 @@ export const repository={
     if(!id)return disk.update(change);
     const row=await disk.update(entry=>{
       if(account!==id)throw Error('账号已切换，请重试。');
-      return {...entry,state:change(entry.state)};
+      return updateLocalState(entry,change);
     },accountKey(id),empty);
     schedule();
     return row.state;
